@@ -15,7 +15,9 @@ interface AuthContextValue {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
+  isGuest: boolean;
   login: () => void;
+  loginAsGuest: () => void;
   logout: () => void;
   setTokenAndFetchUser: (token: string) => Promise<void>;
 }
@@ -29,6 +31,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   /**
@@ -59,11 +62,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/auth/google`;
   }, []);
 
+  /** Enter the app as a guest (no backend, no persistence). */
+  const loginAsGuest = useCallback(() => {
+    setUser({
+      id: 'guest',
+      email: '',
+      name: 'אורח',
+      avatar: '',
+      templates: [],
+    });
+    setIsGuest(true);
+    setToken(null);
+  }, []);
+
   /** Clear all auth state. */
   const logout = useCallback(() => {
     localStorage.removeItem('token');
     setToken(null);
     setUser(null);
+    setIsGuest(false);
   }, []);
 
   /**
@@ -80,7 +97,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout, setTokenAndFetchUser }}>
+    <AuthContext.Provider value={{ user, token, isLoading, isGuest, login, loginAsGuest, logout, setTokenAndFetchUser }}>
       {children}
     </AuthContext.Provider>
   );

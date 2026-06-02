@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ScreenDesigner from "@/desineBoard/ScreenDesigner";
-import SidePanel from "./ButtonForm/SidePanel";
+import SidePanel from "./SidePanel/SidePanel";
 import { ButtonConfig } from "./consts";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
+import { Toaster } from "@/components/ui/sonner";
 
 // ─── Main authenticated app (existing design board) ──────────────────────────
 
@@ -16,8 +17,9 @@ const DesignApp = () => {
   const activeButton = buttons.find((b) => b.id === selectedButtonId) || null;
 
   return (
-    <div className="flex gap-3 justify-center mx-10 mt-10">
+    <div className="flex gap-3 justify-center m-10">
       <ScreenDesigner
+        selectedButtonId={selectedButtonId}
         setSelectedButtonId={setSelectedButtonId}
         buttons={buttons}
         setButtons={setButtons}
@@ -35,24 +37,27 @@ const DesignApp = () => {
 
 const App = () => {
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/auth/callback" element={<AuthCallbackPage />} />
+    <>
+      <Toaster position="top-center" richColors />
+      <Routes>
+        {/* Public routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
-      {/* Protected: redirect to /login if not authenticated */}
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <DesignApp />
-          </ProtectedRoute>
-        }
-      />
+        {/* Protected: redirect to /login if not authenticated */}
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <DesignApp />
+            </ProtectedRoute>
+          }
+        />
 
-      {/* Fallback */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 };
 

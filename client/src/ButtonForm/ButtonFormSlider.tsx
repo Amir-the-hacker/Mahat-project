@@ -1,4 +1,4 @@
-import { ButtonConfig, GRID_SIZE, isButtonPlacementValid } from "@/consts";
+import { ButtonConfig, GRID_SIZE } from "@/consts";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 
@@ -8,6 +8,7 @@ interface ButtonFormSliderProps {
   onUpdate: (updates: Partial<ButtonConfig>) => void; // Generic update handler
   min?: number;
   max?: number;
+  step?: number;
 }
 
 const ButtonFormSlider = ({
@@ -16,6 +17,7 @@ const ButtonFormSlider = ({
   onUpdate,
   min = 0,
   max = 100,
+  step = GRID_SIZE,
 }: ButtonFormSliderProps) => {
   const currentValue = (selectedButton[property] as number) ?? 0;
 
@@ -36,7 +38,7 @@ const ButtonFormSlider = ({
         id={property}
         min={min}
         max={max}
-        step={GRID_SIZE}
+        step={step}
         value={[currentValue]}
         onValueChange={(values) => {
           onUpdate({ [property]: values[0] });
